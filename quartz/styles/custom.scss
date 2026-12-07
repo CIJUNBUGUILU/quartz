@@ -7,15 +7,15 @@
 // ============================================================
 
 :root {
-  --sk-pink: #ffb7c5;
-  --sk-pink-deep: #e86f99;
-  --sk-pink-dark: #cf527f;
-  --sk-radius: 20px;
-  --sk-radius-sm: 12px;
-  --sk-glass: rgba(255, 255, 255, 0.62);
-  --sk-glass-dark: rgba(28, 22, 26, 0.62);
-  --sk-shadow: 0 10px 30px rgba(207, 82, 127, 0.1);
-  --sk-shadow-hover: 0 14px 36px rgba(207, 82, 127, 0.18);
+  --sk-pink: #f2a8bb;
+  --sk-pink-deep: #d94b7a;
+  --sk-pink-dark: #b8446a;
+  --sk-radius: 14px;
+  --sk-radius-sm: 9px;
+  --sk-glass: rgba(255, 255, 255, 0.7);
+  --sk-glass-dark: rgba(23, 18, 20, 0.7);
+  --sk-shadow: 0 8px 24px rgba(184, 68, 106, 0.08);
+  --sk-shadow-hover: 0 12px 30px rgba(184, 68, 106, 0.16);
 }
 
 body {
@@ -336,7 +336,7 @@ button.readermode {
 // ============================================================
 
 article {
-  max-width: 700px;   // 中文一行 34~36 字最舒服
+  max-width: 720px;   // 中文一行 36~38 字
 }
 
 article p,
@@ -369,16 +369,17 @@ article > h1 {
 
 article h2 {
   font-size: 1.3rem;
-  margin-top: 2.6rem;
+  margin-top: 2.2rem;
   margin-bottom: 0.9rem;
   padding-left: 0.65rem;
-  border-left: 4px solid var(--sk-pink);
+  border-left: 3px solid var(--sk-pink);
+  border-radius: 2px;
   line-height: 1.4;
 }
 
 article h3 {
   font-size: 1.08rem;
-  margin-top: 1.9rem;
+  margin-top: 1.6rem;
   margin-bottom: 0.6rem;
   color: var(--sk-pink-dark);
   letter-spacing: 0.01em;
@@ -525,3 +526,10 @@ article table th:first-child {
     overflow-wrap: anywhere;
   }
 }
+
+// ============================================================
+// 2026-12-08 第二轮：圆角收紧 + 页眉留白
+// ============================================================
+
+// 页眉区间距收紧后，正文首段离标题更近一点
+article > h1 { margin-bottom: 0.85rem; }
