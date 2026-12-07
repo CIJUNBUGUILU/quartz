@@ -633,3 +633,415 @@ article table th:first-child {
 
 // 页眉区间距收紧后，正文首段离标题更近一点
 article h1 { margin-bottom: 0.85rem; }
+
+// ============================================================
+// 2026-12-08 第五轮：版面层 + 装饰层重构（design-v3）
+//   Hero 首屏、分区卡片、装饰分隔线、装饰引号、元信息 chips、
+//   侧栏卡片、代码语言标签、figure 画框、表格 hover、404 卡片、搜索面板。
+//   产物 DOM 取证（public/*.html）：
+//   - 页型靠 body[data-slug="index" / "404" / "tags/index" / …] 区分，
+//     SPA 导航会同步该属性（script-8 里 Z(document.body, i.body)）
+//   - .page-header > .popover-hint > h1.article-title + p.content-meta(> time + span)
+//   - 代码块是 <pre data-language="powershell"> —— 属性名是 data-language，不是 data-lang
+//   - figure 全部是 figure[data-rehype-pretty-code-figure]（代码块外框）；figcaption 0 处
+//   - .content-meta[show-comma] 的逗号是插件给子元素的 ::after，chips 用 gap 分隔后要去掉
+// ============================================================
+
+// A. 🏔️ Hero 首屏：装饰背景 + 细网格纹理 + 大标题 + 统计行
+.page-header {
+  position: relative;
+  padding: 2.5rem 2rem 2.2rem;
+  margin-bottom: 2.5rem;
+  border-radius: var(--sk-radius);
+  background:
+    radial-gradient(ellipse 80% 120% at 90% -20%, color-mix(in srgb, var(--fx-cyan) 12%, transparent), transparent),
+    radial-gradient(ellipse 60% 100% at 10% 110%, color-mix(in srgb, var(--fx-blue) 10%, transparent), transparent),
+    var(--lightgray);
+  border: 1px solid var(--gray);
+  overflow: hidden;
+
+  // 装饰：右上角细网格纹理（纯 CSS，无图片），向左下渐隐
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--fx-blue) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--fx-blue) 6%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse at top right, black 0%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at top right, black 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .article-title {
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    letter-spacing: -0.015em;
+    position: relative;
+
+    // 渐变线（既有视觉记忆点）收成短引线：5.5rem × 3px
+    &::after {
+      width: 5.5rem;
+      height: 3px;
+    }
+  }
+
+  .content-meta {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-top: 0.6rem;
+    position: relative;
+  }
+}
+
+// 统计行：首页专属（CSS 生成的静态示意数字，content 属性做不了动态统计）
+body[data-slug="index"] .page-header::after {
+  content: "72 篇笔记 · 6 个分区 · Quartz v5";
+  display: block;
+  position: relative;
+  margin-top: 1.15rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid color-mix(in srgb, var(--gray) 70%, transparent);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: var(--darkgray);
+}
+
+// B. 🃏 分区卡片（首页「笔记总览」6 分区）：h3 做卡片标题条 + 左侧色条
+// 首页用 body[data-slug="index"] 精确圈定，不误伤文章页正文 h3。
+// 取舍说明：CSS 无法把「h3 与其后到下一个 h3 之间的兄弟」包成一张卡，
+// 所以卡片化落在 h3 标题条本身（浅底 + 圆角 + 色条），其后 p/ul 保持原排版。
+body[data-slug="index"] article h3[id] {
+  position: relative;
+  background: var(--lightgray);
+  border: 1px solid var(--gray);
+  border-radius: var(--sk-radius-sm);
+  padding: 0.9rem 1.15rem 0.85rem;
+  margin-top: 2.2rem;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: -1px;
+    bottom: -1px;
+    width: 3px;
+    border-radius: var(--sk-radius-sm) 0 0 var(--sk-radius-sm);
+    background: var(--fx-cyan);
+  }
+}
+
+// 六个分区按出现顺序换色条（nth-of-type 在同父元素的 h3 里计数）
+body[data-slug="index"] article h3:nth-of-type(1)::after { background: var(--fx-blue); }
+body[data-slug="index"] article h3:nth-of-type(2)::after { background: var(--fx-cyan); }
+body[data-slug="index"] article h3:nth-of-type(3)::after { background: var(--fx-purple); }
+body[data-slug="index"] article h3:nth-of-type(4)::after { background: var(--fx-green); }
+body[data-slug="index"] article h3:nth-of-type(5)::after { background: var(--fx-orange); }
+body[data-slug="index"] article h3:nth-of-type(6)::after { background: var(--fx-red); }
+
+// 首页列表条目 hover（参考 .recent-notes .recent-li 的淡底反馈）
+body[data-slug="index"] article li {
+  border-radius: var(--sk-radius-sm);
+  transition: background-color 0.18s ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--fx-blue) 8%, transparent);
+  }
+}
+
+// 文件夹/标签页的笔记条目（ul.section-ul > li.section-li）：卡片化 + hover
+li.section-li {
+  list-style: none;
+  background: var(--light);
+  border: 1px solid var(--gray);
+  border-radius: var(--sk-radius-sm);
+  padding: 0.75rem 1rem;
+  margin: 0.65rem 0;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--fx-blue) 45%, var(--gray));
+    background: color-mix(in srgb, var(--fx-blue) 5%, var(--light));
+    box-shadow: var(--sk-shadow-hover);
+  }
+}
+
+// C. ✨ 装饰分隔线：渐隐线 + 中央菱形记号
+hr {
+  border: 0;
+  height: 1px;
+  margin: 2.5rem 0;
+  background: linear-gradient(90deg, transparent, var(--gray) 20%, var(--gray) 80%, transparent);
+  position: relative;
+}
+
+hr::before {
+  content: "◆";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--light);
+  padding: 0 0.75rem;
+  color: var(--gray);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+// D. 💬 引用块装饰引号（既有赭色左边条之上再加超大引号）
+blockquote {
+  position: relative;
+
+  &::before {
+    content: "“";
+    position: absolute;
+    top: -0.25rem;
+    left: 0.65rem;
+    font-family: var(--sk-serif);
+    font-size: 3.2rem;
+    line-height: 1;
+    color: color-mix(in srgb, var(--fx-orange) 35%, transparent);
+    pointer-events: none;
+  }
+
+  p {
+    padding-left: 1.25rem;   // 避让引号
+  }
+}
+
+// E. 🏷️ 元信息 chips：日期/阅读时长做成胶囊
+.content-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+
+  // 插件会给非末位子元素补逗号（.content-meta[show-comma] > *::after），
+  // chips 之间用 gap 分隔，去掉逗号（custom.scss 在层外，必胜）
+  > *::after {
+    content: none;
+  }
+
+  time,
+  span,
+  .tags a,
+  .tag-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.7rem;
+    font-size: 0.82rem;
+    border-radius: 999px;
+    border: 1px solid var(--gray);
+    background: color-mix(in srgb, var(--lightgray) 70%, transparent);
+    color: var(--darkgray);
+    transition: border-color 0.18s ease, color 0.18s ease;
+
+    &:hover {
+      border-color: var(--fx-blue);
+      color: var(--fx-blue);
+    }
+  }
+}
+
+// F. 📱 侧栏站点名片
+.sidebar .page-title {
+  padding: 1.15rem 1.1rem;
+  border-radius: var(--sk-radius);
+  background:
+    radial-gradient(ellipse at top left, color-mix(in srgb, var(--fx-cyan) 10%, transparent), transparent 65%),
+    var(--lightgray);
+  border: 1px solid var(--gray);
+  margin-bottom: 1.25rem;
+}
+
+// 标签云近似：CSS 数不出标签频率，用 nth-child 给错落字号 + hover 反色
+.sidebar .tags li:nth-child(1) a { font-size: 0.78rem; }
+.sidebar .tags li:nth-child(2) a { font-size: 0.72rem; }
+.sidebar .tags li:nth-child(3) a { font-size: 0.68rem; }
+
+// G. 📦 代码块语言标签（DOM 取证：<pre data-language="powershell">）
+pre {
+  position: relative;
+  padding-top: 2.25rem;
+}
+
+pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.35rem 1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--darkgray);
+  background: color-mix(in srgb, var(--dark) 6%, transparent);
+  border-radius: var(--sk-radius-sm) 0 var(--sk-radius-sm) 0;
+}
+
+// H. 🖼️ figure / 图片画框
+article img {
+  border: 1px solid var(--gray);
+  background: var(--lightgray);   // 图片未加载时的底
+}
+
+article figure {
+  margin: 1.75rem 0;
+}
+
+// 代码块外框也是 figure（data-rehype-pretty-code-figure），吃掉 pre 自带 margin 免得间距翻倍
+article figure[data-rehype-pretty-code-figure] > pre {
+  margin: 0;
+}
+
+article figcaption {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--darkgray);
+  margin-top: 0.55rem;
+}
+
+// I. 📋 表格 hover
+table tr {
+  transition: background-color 0.15s ease;
+}
+
+table tbody tr:hover {
+  background: color-mix(in srgb, var(--fx-blue) 5%, transparent);
+}
+
+// J. 📄 404 卡片式居中布局（DOM：body[data-slug="404"]，这页没有 .page-header）
+body[data-slug="404"] article {
+  max-width: 34rem;
+  margin: 3.5rem auto;
+  padding: 3rem 2.5rem;
+  border-radius: var(--sk-radius);
+  border: 1px solid var(--gray);
+  background:
+    radial-gradient(ellipse 80% 120% at 90% -20%, color-mix(in srgb, var(--fx-cyan) 12%, transparent), transparent),
+    radial-gradient(ellipse 60% 100% at 10% 110%, color-mix(in srgb, var(--fx-blue) 10%, transparent), transparent),
+    var(--lightgray);
+  text-align: center;
+
+  h1 {
+    font-size: clamp(3.2rem, 10vw, 4.5rem);
+    margin: 0 0 0.5rem;
+    background: linear-gradient(120deg, var(--fx-blue), var(--fx-cyan) 55%, var(--fx-magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  p {
+    font-size: 1.05rem;
+    color: var(--darkgray);
+    margin: 0.5rem 0 0;
+  }
+
+  a {
+    display: inline-block;
+    margin-top: 1.25rem;
+    padding: 0.55rem 1.6rem;
+    border-radius: 999px;
+    background: var(--fx-blue);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.18s ease, box-shadow 0.18s ease;
+
+    &:hover {
+      background: var(--fx-magenta);
+      box-shadow: var(--sk-shadow-hover);
+    }
+  }
+}
+
+// K. 🔍 搜索面板（类名取自 @quartz-community/search 的 dist：JS 生成
+//    a.result-card > h3.card-title + p.card-description + ul.tags + ul > li > p(.match-tag)）
+.search .search-container > .search-space > .search-bar:focus {
+  border-color: var(--fx-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fx-blue) 18%, transparent);
+  outline: none;
+}
+
+.search .search-layout {
+  border-color: var(--gray);
+  border-radius: var(--sk-radius);
+  overflow: hidden;
+}
+
+.search .result-card {
+  border: 1px solid transparent;
+  border-radius: var(--sk-radius-sm);
+  margin: 0.35rem 0.55rem;
+  padding: 0.6rem 0.85rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+
+  &:hover,
+  &:focus,
+  &.focus {
+    background: color-mix(in srgb, var(--fx-blue) 8%, transparent);
+    border-color: color-mix(in srgb, var(--fx-blue) 45%, var(--gray));
+    box-shadow: var(--sk-shadow);
+  }
+
+  &.no-match {
+    opacity: 0.5;
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  .card-title,
+  > h3 {
+    font-family: var(--sk-serif);
+    font-weight: 700;
+  }
+}
+
+.search .preview-container .highlight,
+.search .search-term {
+  background: color-mix(in srgb, var(--fx-yellow) 35%, transparent);
+  border-radius: 3px;
+}
+
+.search .tag-suggestion-item {
+  border-radius: 999px;
+  transition: background-color 0.18s ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--fx-purple) 15%, transparent);
+  }
+}
+
+// 移动端 Hero 缩小
+@media all and ($mobile) {
+  .page-header {
+    padding: 1.8rem 1.2rem;
+  }
+
+  .page-header .article-title {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+  }
+}
+
+// 新增动效同样尊重「减少动态效果」
+@media (prefers-reduced-motion: reduce) {
+  body[data-slug="index"] article li,
+  li.section-li,
+  table tr,
+  .content-meta time,
+  .content-meta span,
+  .content-meta .tags a,
+  .content-meta .tag-link,
+  .search .result-card,
+  .search .tag-suggestion-item,
+  body[data-slug="404"] article a {
+    transition: none;
+  }
+}

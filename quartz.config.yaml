@@ -158,6 +158,9 @@ plugins:
       priority: 10
   - source: "@quartz-community/content-meta"
     enabled: true
+    options:
+      showReadingTime: true
+      showComma: false      # 2026-12-08：元信息改 chips 胶囊，条目用 gap 分隔，不要逗号
     layout:
       position: beforeBody
       priority: 20
