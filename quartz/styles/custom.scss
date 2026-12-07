@@ -1,23 +1,40 @@
 @use "./variables.scss" as *;
 
 // ============================================================
-// 石墨松绿主题 · 2026-12-08
-// 静读风：松绿强调 / 琥珀点缀 / 实底卡片 / 小圆角 / 轻阴影 / 系统中文黑体
-// 配色主源在 quartz.config.yaml 的 theme.colors；这里管质感、圆角、字体与动效。
+// 纸与墨 · 四声部主题 · 2026-12-08（design-v2）
+// 上一版「石墨松绿」全站只有一个强调色，读起来单调。这一版用两件事解决：
+//   1. 多声部色彩：Flexoki 色板，每个颜色只负责一类语义（链接/记号/代码/标签/警示）
+//   2. 衬线标题：标题与正文分家，标题有书面感，正文仍是中文黑体
+// 配色主源在 quartz.config.yaml 的 theme.colors；这里管语义色、质感、字体与动效。
+// custom.scss 拼在 @layer quartz-base 之外 → 天然压过 base.scss，不需要 !important。
 // ============================================================
 
 :root {
-  --sk-accent: #1f8a70;         // 松绿（浅色强调，与 lightMode.secondary 一致）
-  --sk-accent-warm: #b98a3f;    // 琥珀：代码/引用/列表符号/标记高亮
-  --sk-radius: 10px;
-  --sk-radius-sm: 7px;
-  --sk-shadow: 0 1px 2px rgba(20, 20, 20, 0.04), 0 4px 12px rgba(20, 20, 20, 0.05);
-  --sk-shadow-hover: 0 2px 4px rgba(20, 20, 20, 0.05), 0 8px 20px rgba(20, 20, 20, 0.09);
+  // Flexoki 四声部：每个都有明确职责，不再「一个颜色走天下」
+  --fx-red: #af3029;      // 朱砂：h2 记号、标记、强强调
+  --fx-orange: #bc5215;   // 赭：行内代码、引用
+  --fx-yellow: #ad8301;   // 黄：高亮/警告类
+  --fx-green: #66800b;    // 绿：成功/提示类
+  --fx-cyan: #24837b;     // 青：信息/提示
+  --fx-blue: #205ea6;     // 靛蓝：链接/交互（主）
+  --fx-purple: #5e409d;   // 紫：标签
+  --fx-magenta: #a02f6f;  // 品红：hover 反差
+  --sk-radius: 8px;
+  --sk-radius-sm: 6px;
+  --sk-shadow: 0 1px 2px rgba(16, 15, 15, 0.05), 0 6px 16px rgba(16, 15, 15, 0.06);
+  --sk-shadow-hover: 0 2px 4px rgba(16, 15, 15, 0.06), 0 10px 24px rgba(16, 15, 15, 0.1);
+  --sk-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
 }
 
 :root[saved-theme="dark"] {
-  --sk-accent: #4fc3a1;
-  --sk-accent-warm: #d0a35c;
+  --fx-red: #d14d41;
+  --fx-orange: #da702c;
+  --fx-yellow: #d0a215;
+  --fx-green: #879a39;
+  --fx-cyan: #3aa99f;
+  --fx-blue: #4385be;
+  --fx-purple: #8b7ec8;
+  --fx-magenta: #ce5d97;
 }
 
 body {
@@ -48,6 +65,17 @@ article p {
   margin: 0.75rem 0;
 }
 
+// 标题声部：衬线（系统字体栈，零网络请求）；正文仍是黑体，不跟着变
+h1,
+h2,
+h3,
+h4,
+.article-title {
+  font-family: var(--sk-serif);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
 article h1,
 article h2,
 article h3 {
@@ -57,55 +85,55 @@ article h3 {
   font-weight: 700;
 }
 
-// 正文一级标题：实色墨字 + 松绿短横线
+// 正文一级标题：墨字 + 三色渐变细线（蓝 → 青 → 品红），作为全站的视觉记忆点
 article > h1 {
-  font-size: 1.9rem;
+  font-size: 2.1rem;
   color: var(--dark);
 
   &::after {
     content: "";
     display: block;
-    width: 3.5rem;
-    height: 4px;
-    margin-top: 0.6rem;
+    height: 2px;
+    margin-top: 0.75rem;
     border-radius: 999px;
-    background: var(--secondary);
+    background: linear-gradient(90deg, var(--fx-blue), var(--fx-cyan) 45%, var(--fx-magenta));
+    opacity: 0.85;
   }
 }
 
-// 2. 链接：松绿 + 下划线滑入
+// 2. 链接：靛蓝主色，hover 转品红 + 下划线浮出
 article a.internal,
 article a.external {
-  color: var(--secondary);
+  color: var(--fx-blue);
   text-decoration: underline;
   text-decoration-color: transparent;
-  text-underline-offset: 2px;
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
 
   &:hover {
-    color: var(--secondary);
-    text-decoration-color: var(--secondary);
+    color: var(--fx-magenta);
+    text-decoration-color: currentColor;
   }
 }
 
-// 侧栏链接：下划线滑入（保留插件自带颜色）
+// 侧栏链接：下划线滑出（颜色仍由主题变量决定）
 .sidebar a {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 2px;
-  transition: text-decoration-color 0.2s ease;
+  transition: text-decoration-color 0.18s ease;
 
   &:hover {
-    text-decoration-color: var(--secondary);
+    text-decoration-color: var(--fx-blue);
   }
 }
 
 // 3. Callout / 引用 / 代码 / 表格 / 图片：统一小圆角 + 轻阴影
 .callout {
   border-radius: var(--sk-radius-sm);
-  padding: 1rem 1.25rem;
+  padding: 0.85rem 1.1rem;
   margin: 1.25rem 0;
-  box-shadow: 0 1px 3px rgba(20, 20, 20, 0.05);
+  box-shadow: 0 1px 3px rgba(16, 15, 15, 0.05);
 
   .callout-title {
     gap: 0.5rem;
@@ -125,8 +153,8 @@ article a.external {
 }
 
 blockquote {
-  border-left: 3px solid var(--sk-accent-warm);
-  background: color-mix(in srgb, var(--sk-accent-warm) 10%, transparent);
+  border-left: 3px solid var(--fx-orange);
+  background: color-mix(in srgb, var(--fx-orange) 8%, transparent);
   border-radius: 0 var(--sk-radius-sm) var(--sk-radius-sm) 0;
   padding: 0.75rem 1.25rem;
   margin: 1rem 0;
@@ -144,11 +172,13 @@ pre {
   code { font-size: 0.9rem; line-height: 1.6; }
 }
 
+// 行内代码：赭色淡底，文字继承正文墨色（不反过来染色，长串代码仍好读）
 code {
   font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace;
   padding: 0.15rem 0.4rem;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--sk-accent-warm) 14%, transparent);
+  background: color-mix(in srgb, var(--fx-orange) 12%, transparent);
+  color: inherit;
 }
 
 table {
@@ -158,7 +188,7 @@ table {
   margin: 1rem 0;
   border-radius: var(--sk-radius-sm);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(20, 20, 20, 0.05);
+  box-shadow: 0 1px 3px rgba(16, 15, 15, 0.05);
 
   th, td {
     padding: 0.6rem 0.85rem;
@@ -167,7 +197,9 @@ table {
 
   th {
     background: var(--lightgray);
-    font-weight: 600;
+    border: 1px solid var(--gray);
+    font-family: var(--sk-serif);
+    font-weight: 700;
   }
 
   tr:last-child td { border-bottom: 0; }
@@ -178,13 +210,13 @@ article img {
   border-radius: var(--sk-radius-sm);
   margin: 1rem 0;
   max-width: 100%;
-  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.08);
+  box-shadow: 0 2px 10px rgba(16, 15, 15, 0.08);
 }
 
 hr {
   margin: 2rem 0;
   border: 0;
-  border-top: 1px dashed var(--gray);
+  border-top: 1px solid var(--gray);
 }
 
 // 4. 侧栏：实底 + 细边框
@@ -197,16 +229,15 @@ hr {
   height: fit-content;
 }
 
-// 搜索框 / 图标按钮：胶囊
+// 搜索框 / 图标按钮：胶囊（hover 只给阴影，不做位移）
 .search input,
 .search-button,
 button.darkmode,
 button.readermode {
   border-radius: 999px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 
   &:hover {
-    transform: translateY(-2px);
     box-shadow: var(--sk-shadow-hover);
   }
 }
@@ -215,11 +246,34 @@ button.readermode {
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--gray);
   background: var(--lightgray);
+
+  &:focus {
+    border-color: var(--fx-blue);
+    outline: none;
+  }
 }
 
-// 标签 / 面包屑：胶囊
+// 标签：紫色胶囊（与链接的靛蓝分开，扫一眼就能区分「这件事」和「这个词」）
 a.internal.tag-link,
 .tags a,
+.tag-link {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fx-purple) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fx-purple) 28%, transparent);
+  color: var(--fx-purple);
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    background: var(--fx-purple);
+    border-color: var(--fx-purple);
+    color: var(--light);
+  }
+}
+
+// 面包屑：中性胶囊，不与标签抢色
 .breadcrumb-element a {
   display: inline-block;
   padding: 0.1rem 0.6rem;
@@ -237,12 +291,21 @@ a.internal.tag-link,
 .recent-notes .recent-li {
   border-radius: var(--sk-radius-sm);
   padding: 0.35rem 0.5rem;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.18s ease;
 
   &:hover {
-    background: color-mix(in srgb, var(--sk-accent) 8%, transparent);
-    transform: translateX(2px);
+    background: color-mix(in srgb, var(--fx-blue) 8%, transparent);
   }
+}
+
+// 文件树：hover 用同一套靛蓝淡底（类名取自 explorer 插件：a.nav-file-title / .folder-container）
+.explorer .explorer-content a.nav-file-title:hover,
+.explorer .explorer-content .folder-container:hover,
+.explorer .explorer-content .folder-title:hover,
+.explorer .explorer-toggle:hover {
+  background: color-mix(in srgb, var(--fx-blue) 8%, transparent);
+  border-radius: var(--sk-radius-sm);
+  transition: background-color 0.18s ease;
 }
 
 // 5. 深色模式：同一套语义，换底色（强调色已由 :root[saved-theme="dark"] 覆盖）
@@ -256,23 +319,32 @@ button.readermode {
   color: var(--dark) !important;
 }
 
-// 6. 进页淡入
+// 6. 进页淡入：只做透明度，不做位移（上一版的整页上滑被机主否掉了）
 @keyframes skFadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 #quartz-body .center {
-  animation: skFadeIn 0.5s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  animation: skFadeIn 0.3s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   #quartz-body .center { animation: none; }
-  .search input:hover,
-  .search-button:hover,
-  button.darkmode:hover,
-  button.readermode:hover,
-  .recent-notes .recent-li:hover { transform: none; }
+  .search input,
+  .search-button,
+  button.darkmode,
+  button.readermode,
+  .recent-notes .recent-li,
+  .explorer .explorer-content a.nav-file-title,
+  .explorer .explorer-content .folder-container,
+  .explorer .explorer-content .folder-title,
+  a.internal.tag-link,
+  .tags a,
+  .tag-link,
+  article a.internal,
+  article a.external,
+  .sidebar a { transition: none; }
   body,
   .sidebar,
   .page-header { transition: none; }
@@ -343,12 +415,25 @@ article li p {
   margin: 0.95rem 0;
 }
 
-// 8.2 字号阶梯：页面标题 < 正文 h1 < h2 < h3
+// 8.2 字号阶梯：页面标题 = 正文 h1（2.1rem）> h2 > h3
+// 实测 DOM（public/*.html）：页标题是 .page-header 里的 <h1 class="article-title">，
+// 正文 h1 被包在 <div class="markdown-preview-view"> 里 —— 所以 `article > h1` 两个都匹配不到，
+// 渐变横线必须同时挂到 .article-title 上，否则这条「视觉记忆点」在笔记页永远不出现。
 .article-title {
-  font-size: 1.5rem !important;
+  font-size: 2.1rem;
   line-height: 1.4;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
+
+  &::after {
+    content: "";
+    display: block;
+    height: 2px;
+    margin-top: 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--fx-blue), var(--fx-cyan) 45%, var(--fx-magenta));
+    opacity: 0.85;
+  }
 }
 
 .content-meta {
@@ -359,30 +444,40 @@ article li p {
 }
 
 article > h1 {
-  font-size: 1.75rem;
+  font-size: 2.1rem;
   margin-top: 2rem;
   margin-bottom: 1rem;
 }
 
+// h2：去掉上一版的左锚条，改用朱砂方点记号（更轻，像纸边上的标记）
 article h2 {
-  font-size: 1.3rem;
-  margin-top: 2.2rem;
+  font-size: 1.4rem;
+  margin-top: 2.4rem;
   margin-bottom: 0.9rem;
-  padding-left: 0.65rem;
-  border-left: 2px solid var(--sk-accent);
-  border-radius: 2px;
   line-height: 1.4;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.42rem;
+    height: 0.42rem;
+    background: var(--fx-red);
+    border-radius: 1px;
+    margin-right: 0.55rem;
+    vertical-align: 0.18em;
+  }
 }
 
+// h3：信息用的青色，不加记号
 article h3 {
-  font-size: 1.08rem;
+  font-size: 1.1rem;
   margin-top: 1.6rem;
   margin-bottom: 0.6rem;
-  color: var(--sk-accent-warm);
+  color: var(--fx-cyan);
   letter-spacing: 0.01em;
 }
 
-// 8.3 列表：条目间松一点，多级缩进收一点，圆点用主色
+// 8.3 列表：条目间松一点，多级缩进收一点；无序点朱砂、有序号靛蓝
 article ul,
 article ol {
   margin: 0.9rem 0;
@@ -401,22 +496,28 @@ article li > ol {
 }
 
 article ul > li::marker {
-  color: var(--sk-accent);
+  color: var(--fx-red);
 }
 
-// 8.4 行内代码：底色收淡
+article ol > li::marker {
+  color: var(--fx-blue);
+}
+
+// 8.4 行内代码：字号与内边距（底色已在第 3 节按赭色统一）
 code {
   font-size: 0.92em;
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--sk-accent-warm) 14%, transparent);
 }
 
-// 8.5 Callout：线细、底淡、标题小一号
+// 8.5 Callout：左线跟随 callout 类型自带色，警告/提示/错误各自恢复颜色
+// 注意：v5 的 callouts.scss 给每型定义的是 --color / --border / --bg（没有 --callout-color），
+// 所以这里把它接成 --callout-color（未列出的类型回落青色）；不改 callouts.scss 本身。
 .callout {
-  border-left: 4px solid var(--tertiary);
+  --callout-color: var(--color, var(--fx-cyan));
+  border-left: 4px solid var(--callout-color, var(--fx-cyan));
   padding: 0.85rem 1.1rem;
-  background: color-mix(in srgb, var(--sk-accent) 6%, transparent);
+  border-radius: var(--sk-radius-sm);
 }
 
 .callout .callout-title {
@@ -498,18 +599,22 @@ article table th:first-child {
     max-width: 100%;
   }
 
+  .article-title {
+    font-size: 1.7rem;
+  }
+
   article > h1 {
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     margin-top: 1.4rem;
   }
 
   article h2 {
-    font-size: 1.18rem;
+    font-size: 1.22rem;
     margin-top: 2rem;
   }
 
   article h3 {
-    font-size: 1.02rem;
+    font-size: 1.04rem;
   }
 
   article li {
@@ -524,7 +629,8 @@ article table th:first-child {
 }
 
 // ============================================================
-// 2026-12-08 第三轮：石墨松绿重设计（配色 + 动效 + UI 统一）
+// 2026-12-08 第四轮：纸与墨 · 四声部（design-v2）
+//   Flexoki 多色体系 + 衬线标题 + 动效减法
 // ============================================================
 
 // 页眉区间距收紧后，正文首段离标题更近一点
