@@ -1,0 +1,29 @@
+{
+  "name": "scroll-enhancements",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./components/index.js",
+  "exports": {
+    ".": "./components/index.js",
+    "./components": "./components/index.js",
+    "./package.json": "./package.json"
+  },
+  "quartz": {
+    "name": "scroll-enhancements",
+    "displayName": "Scroll Enhancements",
+    "category": "component",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.0.0",
+    "dependencies": [],
+    "defaultOrder": 999,
+    "defaultEnabled": true,
+    "defaultOptions": {},
+    "components": {
+      "ScrollEnhancements": {
+        "displayName": "Scroll Enhancements",
+        "defaultPosition": "afterBody",
+        "defaultPriority": 99
+      }
+    }
+  }
+}

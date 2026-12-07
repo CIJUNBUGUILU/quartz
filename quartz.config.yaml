@@ -262,6 +262,11 @@ plugins:
       position: afterBody
       priority: 50
       display: all
+  - source: "./custom-plugins/scroll-enhancements"
+    enabled: true
+    layout:
+      position: afterBody
+      priority: 99
 layout:
   groups:
     toolbar:
