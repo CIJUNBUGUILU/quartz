@@ -79,7 +79,7 @@ plugins:
   - source: "@quartz-community/description"
     enabled: true
     order: 70
-  - source: "@quartz-community/latex"
+  - source: "./custom-plugins/latex-selfhosted"   # 2026-12-08：自托管 KaTeX，externalResources 改写到 /static/katex/，去 jsdelivr 外链
     enabled: true
     options:
       renderEngine: katex
