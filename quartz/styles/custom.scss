@@ -93,6 +93,12 @@ article h1 {
   color: var(--dark);
 }
 
+// 笔记正文的首个 h1 与页标题重复（本站约定「每篇一个 H1，即笔记名」，与 .article-title 同字），
+// 隐藏它，避免上下叠两个同样大小的大标题。正文小节从 ## 开始，不受影响。
+.markdown-preview-view > h1:first-child {
+  display: none;
+}
+
 // 2. 链接：靛蓝主色，hover 转品红 + 下划线浮出
 article a.internal,
 article a.external {
