@@ -85,20 +85,12 @@ article h3 {
   font-weight: 700;
 }
 
-// 正文一级标题：墨字 + 三色渐变细线（蓝 → 青 → 品红），作为全站的视觉记忆点
-article > h1 {
+// 正文一级标题：墨字衬线（渐变细线只挂在页标题 .article-title 上，避免两条线叠在一起）
+// 注意：v5 的正文 h1 在 <div class="markdown-preview-view"> 内，
+// 用 `article > h1`（直接子元素）永远匹配不到，必须用后代选择器 `article h1`。
+article h1 {
   font-size: 2.1rem;
   color: var(--dark);
-
-  &::after {
-    content: "";
-    display: block;
-    height: 2px;
-    margin-top: 0.75rem;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--fx-blue), var(--fx-cyan) 45%, var(--fx-magenta));
-    opacity: 0.85;
-  }
 }
 
 // 2. 链接：靛蓝主色，hover 转品红 + 下划线浮出
@@ -443,7 +435,7 @@ article li p {
   opacity: 0.75;
 }
 
-article > h1 {
+article h1 {
   font-size: 2.1rem;
   margin-top: 2rem;
   margin-bottom: 1rem;
@@ -603,7 +595,7 @@ article table th:first-child {
     font-size: 1.7rem;
   }
 
-  article > h1 {
+  article h1 {
     font-size: 1.6rem;
     margin-top: 1.4rem;
   }
@@ -634,4 +626,4 @@ article table th:first-child {
 // ============================================================
 
 // 页眉区间距收紧后，正文首段离标题更近一点
-article > h1 { margin-bottom: 0.85rem; }
+article h1 { margin-bottom: 0.85rem; }
