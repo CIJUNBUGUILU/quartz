@@ -1,4 +1,4 @@
-﻿# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
 configuration:
   pageTitle: CIJUN 的笔记
   pageTitleSuffix: " · CIJUN"
@@ -10,6 +10,16 @@ configuration:
     - private
     - templates
     - .obsidian
+    # 项目管理工作文件（项目根 = 笔记仓库，见 PROJECT.md）；不进站点页面
+    - .dsh
+    - decisions
+    - docs
+    - out
+    - artifacts
+    - _legacy
+    - PROJECT.md
+    - HANDOFF.md
+    - PROGRESS.md
   theme:
     fontOrigin: local                    # 2026-11-04：去掉 4 个 Google Fonts 外链 + preconnect（中文本来走系统字体）
     cdnCaching: true
